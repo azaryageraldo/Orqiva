@@ -35,6 +35,8 @@ jobs:
           - platform: win32
             arch: x64
             asset: frankenphp-windows-x86_64.zip
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     defaults:
       run:
         working-directory: packages/cli
@@ -83,6 +85,8 @@ jobs:
           fi
 
   publish-cli:
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     name: Publish orqiva
     needs: publish-runtimes
     runs-on: ubuntu-latest
@@ -158,6 +162,8 @@ jobs:
           - os: ubuntu-latest
           - os: macos-latest
           - os: windows-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     defaults:
       run:
         shell: bash
