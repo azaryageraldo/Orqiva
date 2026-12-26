@@ -72,27 +72,6 @@ Variables use `{{namespace.variable}}` and array fields use `{{namespace.array.i
 
 ## Quick start
 
-### npm (recommended)
-
-Requires Node.js 20 or newer. PHP is not required.
-
-```sh
-npm install -g orqiva
-orqiva
-```
-
-The CLI starts the bundled FrankenPHP runtime, creates the SQLite database, runs migrations, starts the queue worker and Telegram poller, and opens the browser. Use `orqiva stop` to shut everything down and `orqiva logs` to inspect the runtime, worker, and poller output.
-
-Data lives in a shared Orqiva directory. Override it with `ORQIVA_DATA_DIR` when you want separate workspaces:
-
-```sh
-ORQIVA_DATA_DIR="$HOME/.local/share/orqiva-demo" orqiva
-```
-
-See [`packages/cli/README.md`](packages/cli/README.md) for environment variables, runtime details, and troubleshooting.
-
-### From source
-
 Requirements: PHP 8.3+, Composer, Node.js 20+, and npm. SQLite is the default database; MySQL 8 is optional.
 
 ```sh
@@ -126,14 +105,13 @@ Add AI provider keys, select which models appear in workflows, and configure rep
 2. Open **Channel → Telegram**, paste the token, choose an entry workflow, and activate the bot.
 3. Choose **Long Polling** for local setups without a public HTTPS URL, or register a **Telegram Webhook** directly from the dialog when running behind HTTPS (or a tunnel like ngrok / Cloudflare Tunnel).
 
-When you use the CLI, the poller starts automatically with `orqiva`. From source, run `php artisan channels:telegram-poll` alongside `php artisan queue:work` when using polling mode.
+When using Telegram polling mode, run `php artisan channels:telegram-poll` alongside `php artisan queue:work`.
 
 ## Testing and quality checks
 
 ```sh
 cd backend && php artisan test
 cd frontend && npm run lint && npm run build
-cd packages/cli && npm test
 ```
 
 Backend tests run against in-memory SQLite and mock AI providers. They do not require credentials or touch your local database.
@@ -148,7 +126,6 @@ Backend tests run against in-memory SQLite and mock AI providers. They do not re
 ## Documentation
 
 - [`README-SETUP.md`](README-SETUP.md) — installation, environment variables, operations, and troubleshooting.
-- [`packages/cli/README.md`](packages/cli/README.md) — CLI runtime, data directory, and platform notes.
 - **Help & Docs** inside the app — quick start, AI Providers & model curation, Studio shortcuts (`⌘K` / `⌘B`), all seven nodes with schema examples, variables, channel setup, inbox, audit logs, and security.
 
 ## Contributing
