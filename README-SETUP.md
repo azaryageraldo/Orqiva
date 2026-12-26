@@ -113,46 +113,6 @@ npm run lint
 npm run build
 ```
 
-## Install as a local app (npm CLI)
-
-The `packages/cli` npm package (`orqiva`) runs the app as a local service with a bundled FrankenPHP runtime, SQLite storage, migrations, and a queue worker:
-
-```sh
-npm install -g orqiva
-orqiva
-```
-
-The first run opens the browser setup wizard and creates the first admin account. Data lives in the Orqiva data directory (`orqiva data` prints it). Useful commands: `orqiva status`, `orqiva stop`, `orqiva logs`, `orqiva doctor`, `orqiva backup`, `orqiva update`.
-
-- `ORQIVA_DATA_DIR` moves the data directory.
-- `ORQIVA_PUBLIC_URL=https://cs.example.com` sets the public origin used for links, CORS, and Sanctum sessions.
-- `ORQIVA_BIND_HOST=0.0.0.0` binds to all interfaces behind a reverse proxy or firewall.
-- Published npm packages: `orqiva` plus the matching `orqiva-runtime-*` optional dependency.
-
-### Verify the install
-
-```sh
-orqiva doctor
-```
-
-`orqiva doctor` checks the bundled runtime, the PHP extensions, the data directory, and the port. A fresh install reports `1 pemeriksaan perlu diperbaiki` because the SQLite database is created during the first run.
-
-### Unsigned runtime notices
-
-The bundled FrankenPHP runtime ships without a code signature:
-
-- macOS may show "cannot be opened because the developer cannot be verified". Open **System Settings → Privacy & Security** and confirm **Open Anyway**, or clear the flag with `xattr -dr com.apple.quarantine "$(npm root -g)/orqiva-runtime-darwin-arm64"`.
-- Windows SmartScreen may warn that the app is unrecognized because the CLI is not signed. Choose **More info → Run anyway**, or clear the mark with `Unblock-File (Get-ChildItem "$env:APPDATA\npm\node_modules\orqiva-runtime-win32-x64" -Recurse)`.
-
-### Publish a release
-
-1. Create a granular access token on npm with **Read and write (publish and stage)** and **Bypass two-factor authentication**, then store it as the `NPM_TOKEN` repository secret.
-2. Bump the version in `packages/cli/package.json` and keep the `optionalDependencies` versions in sync.
-3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-4. The `Release` workflow publishes the runtime packages and the CLI, runs a smoke test on Linux, macOS, and Windows, then creates the GitHub release.
-
-The workflow is idempotent: re-running a tag skips packages that are already published.
-
 ## Server mode (MySQL + public URL)
 
 Run MySQL from the repository root:
@@ -161,22 +121,7 @@ Run MySQL from the repository root:
 docker compose up -d mysql
 ```
 
-Point the CLI at MySQL and a public origin, then start it behind a reverse proxy or a tunnel such as Cloudflare Tunnel:
-
-```sh
-export ORQIVA_DB_CONNECTION=mysql
-export ORQIVA_DB_HOST=127.0.0.1
-export ORQIVA_DB_PORT=3306
-export ORQIVA_DB_DATABASE=orqiva
-export ORQIVA_DB_USERNAME=orqiva
-export ORQIVA_DB_PASSWORD=change-me
-export ORQIVA_PUBLIC_URL=https://cs.example.com
-export ORQIVA_BIND_HOST=127.0.0.1
-
-orqiva
-```
-
-The proxy must forward the public host and HTTPS scheme to `http://127.0.0.1:20129`. Set `ORQIVA_BIND_HOST=0.0.0.0` only when the port is protected by a firewall or a reverse proxy. In MySQL mode, `orqiva backup` only copies `.env` and storage; export the database with `mysqldump`.
+Configure `backend/.env` for MySQL (`DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=orqiva`, `DB_USERNAME=orqiva`, `DB_PASSWORD=...`), then run `php artisan migrate` and serve the app behind a reverse proxy or a tunnel such as Cloudflare Tunnel.
 
 ## Production checklist
 
@@ -185,7 +130,7 @@ The proxy must forward the public host and HTTPS scheme to `http://127.0.0.1:201
 - Complete the first-run setup wizard; do not reuse a demo account.
 - Serve the app over HTTPS and set `ORQIVA_PUBLIC_URL` (or `CORS_ALLOWED_ORIGINS`) to trusted origins.
 - Use a production database and supervised queue workers with a process monitor so widget replies keep flowing after worker restarts.
-- Back up the database and `ORQIVA_DATA_DIR` regularly.
+- Back up the database and `backend/.env` (`APP_KEY`) regularly.
 
 ## License
 
